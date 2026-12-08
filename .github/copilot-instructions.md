@@ -1,9 +1,15 @@
+# Coding Standards
+
+All code changes and architectural decisions must strictly adhere to the rules in [coding_standards.md](../coding_standards.md).
+
 ## Project overview
 
-Angular 19 micro-frontend with **standalone components**, **OnPush change detection**
+Angular 20 micro-frontend with **standalone components**, **OnPush change detection**
+
 Testing framework: **Karma + Jasmine** — do NOT replace with Jest and do NOT add Jest dependencies.
 
----
+Linting uses the ESLint **flat config** (`eslint.config.mjs`).
+
 
 ## Before changing code
 
@@ -32,7 +38,7 @@ Local (src/app/*)
 
 ---
 
-## Angular 19 patterns (mandatory)
+## Angular 20 patterns (mandatory)
 
 ### Components
 - All components are **standalone** (`standalone: true` in `@Component`).
@@ -41,6 +47,8 @@ Local (src/app/*)
 - Do not use these modules in component templates: `CommonModule`, `BrowserModule`. Standalone components self-contain their template dependencies. In case of CommonModule use the specific parts of it which are needed, e.g. `AsyncPipe`, `NgIf`, `NgForOf`, `NgClass`, etc.
 
 ### Component API — signals only
+> **Migration status:** the existing code does NOT use signals for component IO yet — all components currently use `@Input()`/`@Output()` decorators. A dedicated signals migration is planned as a future iteration. Until then, **match the existing decorator style** of the component you are modifying; do not introduce `input()`/`output()`/`model()` in new code.
+
 | Decorator (old) | Modern equivalent |
 |---|---|
 | `@Input()` | `input<T>()` / `input.required<T>()` |
@@ -48,6 +56,7 @@ Local (src/app/*)
 | Two-way `@Input()` + `@Output()` | `model<T>()` / `model.required<T>()` |
 | `@ViewChild()` | `viewChild<T>()` |
 | `@ViewChildren()` | `viewChildren<T>()` |
+| `@ContentChildren()` | `contentChildren<T>()` |
 
 **Exception:** Remote components that implement `ocxRemoteComponent` / `ocxRemoteWebcomponent` keep `@Input()` as required by the web-component interface contract.
 
@@ -56,8 +65,9 @@ Local (src/app/*)
 - Derived state → `computed(() => ...)` — always mark `readonly`.
   - **`computed()` must be pure**: no side effects, no signal writes, no DOM access.
 - Side effects reacting to signal changes → `effect(() => ...)` in the constructor.
-  - Signal writes inside `effect()` are allowed in Angular 19.
+  - Signal writes inside `effect()` remain allowed in Angular 20, but prefer keeping effects free of signal writes.
 - Convert observables to signals with `toSignal()` from `@angular/core/rxjs-interop`.
+- The app is still zone-based (`zone.js` + `provideZoneChangeDetection`); do NOT migrate to zoneless change detection without an explicit decision.
 
 ```typescript
 // ✅ correct
@@ -90,6 +100,13 @@ public readonly headers = computed(() => {
 - Extract conditions with more than one operand into named `computed()` signals.
 - Bind signal values directly: `[prop]="mySignal()"`. Use `async` pipe only for observables not converted to signals.
 
+### Angular 19 → 20 migration changes (already applied)
+- **Animations**: `BrowserAnimationsModule` / `provideAnimations()` are removed — the PrimeNG theme ships the animations. Do not re-add them.
+- **ngx-translate 17**: use the functional providers `provideTranslateService()`, `provideTranslateLoader(OnecxTranslateLoader)` and `provideMissingTranslationHandler(MultiLanguageMissingTranslationHandler)` instead of `TranslateModule.forRoot(...)`.
+- **PrimeNG**: replace `p-fieldset` with native `<fieldset>`/`<legend>`; shared styles come from the `ocx-fieldset` / `ocx-p-floatlabel` mixins in `src/app/_hm-mixins.scss`. Do not add `::ng-deep` overrides for PrimeNG internals.
+- **DI**: prefer `inject()` field initializers over constructor-parameter DI (the migration converted the remaining constructors).
+- **Lint**: `eslint.config.mjs` (flat config) replaces `.eslintrc.json`; `src/app/shared/generated/**` and `src/assets/api/*` are lint-ignored.
+
 ### Notifications (OneCX)
 - Use **`PortalMessageService`** from `@onecx/angular-integration-interface` for all user-visible messages.
 - Do **not** import `ToastModule` or place `<p-toast>` in component templates — the portal shell owns the global toast outlet.
@@ -103,7 +120,7 @@ public readonly headers = computed(() => {
 - Do not stub templates via `overrideComponent({ set: { template: '' } })`.
 - Set signal inputs with **`fixture.componentRef.setInput('name', value)`**.
 - Trigger change detection and flush pending effects with **`fixture.detectChanges()`**.
-  - Prefer `fixture.detectChanges()` over `TestBed.flushEffects()` in zone-based (Karma) tests.
+  - Prefer `fixture.detectChanges()` over `TestBed.flushEffects()` in these zone-based (Karma) tests.
 - Use **`spyOn(...).and.callThrough()`** when the spy must also execute the real implementation.
 - Test **one behaviour per `it()` block** — do not combine unrelated assertions.
 - Name tests: `should <behaviour> when <condition>`.
