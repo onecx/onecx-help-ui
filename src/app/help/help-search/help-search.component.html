@@ -22,20 +22,20 @@
 
     <ocx-content class="ocx-content">
       @if (loadingMetaData) {
-        <p-message id="hm_search_message_loading" severity="info" [text]="'ACTIONS.LOADING' | translate"></p-message>
+        <p-message id="hm_search_message_loading" severity="info">
+          {{ 'ACTIONS.LOADING' | translate }}
+        </p-message>
       } @else if (exceptionKey) {
-        <p-message id="hm_search_message_error" severity="error" [text]="exceptionKey | translate"></p-message>
+        <p-message id="hm_search_message_error" severity="error">{{ exceptionKey | translate }}</p-message>
       }
 
       @let data = data$ | async;
       @if (data) {
         <!-- placed here to avoid https://angular.dev/errors/NG0100 -->
         @if (searching) {
-          <p-message
-            id="hm_search_message_searching"
-            severity="info"
-            [text]="'ACTIONS.SEARCH.IN_PROGRESS' | translate"
-          ></p-message>
+          <p-message id="hm_search_message_searching" severity="info">{{
+            'ACTIONS.SEARCH.IN_PROGRESS' | translate
+          }}</p-message>
         } @else {
           <ocx-interactive-data-view
             id="hm_search_table"

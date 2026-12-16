@@ -70,25 +70,19 @@
       }
 
       @if (importError() === 'NONE' && !helpSnapshot) {
-        <p-message
-          severity="info"
-          id="th_import_name_hint_message"
-          [text]="'DIALOG.IMPORT.MESSAGE.HINT' | translate"
-        ></p-message>
+        <p-message severity="info" id="th_import_name_hint_message">{{
+          'DIALOG.IMPORT.MESSAGE.HINT' | translate
+        }}</p-message>
       }
       @if (importError() === 'GENERAL') {
-        <p-message
-          id="hm_import_parse_error"
-          severity="error"
-          [text]="'VALIDATION.ERRORS.IMPORT_GENERAL_ERROR' | translate"
-        ></p-message>
+        <p-message id="hm_import_parse_error" severity="error">{{
+          'VALIDATION.ERRORS.IMPORT_GENERAL_ERROR' | translate
+        }}</p-message>
       }
       @if (importError() === 'CONTENT') {
-        <p-message
-          id="hm_import_content_error"
-          severity="error"
-          [text]="'VALIDATION.ERRORS.IMPORT_CONTENT_ERROR' | translate"
-        ></p-message>
+        <p-message id="hm_import_content_error" severity="error">{{
+          'VALIDATION.ERRORS.IMPORT_CONTENT_ERROR' | translate
+        }}</p-message>
       }
     </div>
     <ng-template pTemplate="footer">
